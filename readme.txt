@@ -23,6 +23,7 @@ Manage Cloudflare security and speed settings, smart caching, short-term rate li
 
 +   Connects to Cloudflare using secure Account API Token.
 +	Pause (stop traffic from passing through Cloudflare) and resume the Cloudflare zone.
++	Adds a request authentication header to verify that the request came through the Cloudflare proxy.
 +	Adjust the Cloudflare security level (low, medium, high, under attack).
 +	Adjust Cloudflare's cache level, determine how much of your website’s content is cached.
 +	Tags requested URLs for caching using cache-tags based on document (post) type and taxonomies.
@@ -114,7 +115,7 @@ Pausing stops traffic from passing through the Cloudflare network, making your o
 
 __Request Authentication__
 
-Adds a request authentication header (x-proxy-token) using your site's unique authentication hash. This header is then used to verify that the request came through the Cloudflare proxy. Requires ssl/tls (https).
+Adds a request authentication header (x-proxy-token) using your site's unique authentication hash. This header is then used to verify that the request came through the Cloudflare proxy. Requires ssl/tls (https). (`Zone &rarr; Rules &rarr; Overview`)
 
 __Security Level__
 
