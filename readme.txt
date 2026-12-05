@@ -1,11 +1,11 @@
 === {eac}Cloudflare ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eaccloudflare/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         2.0.3
-Last Updated:       17-Nov-2026
+Stable tag:         2.0.4
+Last Updated:       04-Dec-2026
 Requires at least:  5.9
-Tested up to:       7.1
-Requires PHP:       8.1
+Tested up to:       7.2
+Requires PHP:       8.2
 Requires EAC:       3.3.2
 Contributors:       kevinburkholder
 Donate link:        https://github.com/sponsors/EarthAsylum
@@ -111,6 +111,10 @@ Your Cloudflare zone for this domain.
 __Pause This Zone__
 
 Pausing stops traffic from passing through the Cloudflare network, making your origin server IP address visible. Also, Cloudflare’s security and protection features become disabled.
+
+__Request Authentication__
+
+Adds a request authentication header (x-proxy-token) using your site's unique authentication hash. This header is then used to verify that the request came through the Cloudflare proxy. Requires ssl/tls (https).
 
 __Security Level__
 
@@ -357,6 +361,14 @@ You should receive a copy of the GNU General Public License along with this prog
 
 
 == Changelog ==
+
+= Version 2.0.4 – December 4, 2026 =
+
++	Compatible with WordPress 7.2.
++	Updated WordPress Requires at least to 5.9.
++	Updated Requires PHP to 8.2.
++	Added `Request Authentication` rule to add `x-proxy-token` header using `wp_salt('auth')` value.
+	+	Validate value in request header, register threat and deny access when invalid.
 
 = Version 2.0.3 – November 17, 2026 =
 

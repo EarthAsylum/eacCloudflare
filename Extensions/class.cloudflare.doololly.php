@@ -22,7 +22,7 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 	/**
 	 * @var string extension version
 	 */
-	const VERSION			= '26.1117.1';
+	const VERSION			= '26.1130.1';
 
 	/**
 	 * @var string to set default tab name
@@ -149,6 +149,11 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 	const BLACK_LIST_NAME			= 'risk_assessment_blacklist';
 	const BLACK_LIST_DESC			= '{eac}Cloudflare - Block IP addresses identified by Risk Assessment';
 	private $black_list_name		= self::BLACK_LIST_NAME;
+
+	/**
+	 * @var string http auth rule description
+	 */
+	const AUTH_RULE_DESC 			= '{eac}Cloudflare - Default Authentication Rule';
 
 	/**
 	 * @var string cache rule description
@@ -322,6 +327,8 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 		add_action('cloudflare_resume',			function(){$this->pause_cloudflare_zone('Resume');});
 		add_action('cloudflare_purge',			array($this,'purge_cloudflare_cache'),10,0);
 		add_action('cloudflare_purge_tags',		array($this,'purge_cloudflare_tags'),10,3);
+
+		add_action('init',						array($this,'validate_proxy_token'));
 
 		add_action('init',						array($this,'add_purge_actions'),100);
 	}
@@ -1045,6 +1052,128 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 
 	/**
 	 *
+	 * Handle http authentication rule
+	 *
+	 */
+
+
+	/**
+	 * Validate authentication header
+	 *
+	 */
+	public function validate_proxy_token()
+	{
+		if (is_user_logged_in()) return;
+		if ($token = $this->plugin->varServer('x-proxy-token')) {
+			$token = base64_decode( trim($token) );
+		}
+		if ( (!empty($token) && $token != wp_salt('auth'))
+		||   (empty($token) && $this->get_option('cloudflare_authentication')) )
+		{
+			$this->do_action('register_threat','cloudflare proxy authentication failure',0,403);
+			wp_die( $this->plugin->access_denied("invalid x-proxy-token",403) );
+		}
+	}
+
+
+	/**
+	 * Get authentication rule
+	 *
+	 */
+	public function get_auth_rule()
+	{
+		$result = $this->cf_api_request('get',$this->cf_zone_url . "/rulesets/phases/http_request_late_transform/entrypoint");
+
+		if ($result['success'] && isset($result['result']['rules']))
+		{
+			foreach ($result['result']['rules'] as $rule) {
+				if ($rule['description'] == self::AUTH_RULE_DESC) {
+					$this->update_option('cloudflare_authentication',true);
+					return $rule;
+				}
+			}
+		}
+		$this->delete_option('cloudflare_authentication');
+		return false;
+	}
+
+
+	/**
+	 * Set authentication rule
+	 *
+	 */
+	public function set_auth_rule($value, $fieldName, $metaData, $priorValue)
+	{
+		if ($value == 'Add Rule')
+		{
+			if ($this->get_auth_rule()) {
+				$this->add_admin_notice("Cloudflare Authentication Rule: existing rule found.",'success');
+				return $value;
+			}
+
+			$rule = [
+				[
+					'description' => self::AUTH_RULE_DESC,
+					'expression' => '(ssl)',
+					'action' => 'rewrite',
+					'action_parameters' => [
+						'headers' => [
+							'x-proxy-token' =>  [
+								'operation' => "set",
+								'value' 	=> base64_encode(wp_salt('auth'))
+							]
+						],
+					],
+					'enabled' => true
+				]
+			];
+
+			$result = $this->cf_api_request('put',$this->cf_zone_url . "/rulesets/phases/http_request_late_transform/entrypoint",
+				[
+					'body' => ['rules' => $rule],
+				]
+			);
+
+			if ($result['success']) {
+				$this->add_admin_notice("Cloudflare Authentication Rule: <em>".self::AUTH_RULE_DESC.'</em> created.','success');
+				$this->update_option('cloudflare_authentication',true);
+			} else {
+				$this->add_admin_notice('Cloudflare Authentication Rule: '.$result['errors'][0]['message'],'error');
+				$this->delete_option('cloudflare_authentication');
+			}
+			return $value;
+		}
+		else if ($value == 'Delete Rule')
+		{
+			$this->delete_option('cloudflare_authentication');
+			$result = $this->cf_api_request('get',$this->cf_zone_url . "/rulesets/phases/http_request_late_transform/entrypoint");
+
+			if ($result['success'] && isset($result['result']['rules']))
+			{
+				foreach ($result['result']['rules'] as $ix => $rule) {
+					if ($rule['description'] == self::AUTH_RULE_DESC) {
+						unset($result['result']['rules'][$ix]);
+						$result = $this->cf_api_request('put',$this->cf_zone_url . "/rulesets/phases/http_request_late_transform/entrypoint",
+							[
+								'body' => ['rules'=>$result['result']['rules']],
+							]
+						);
+						if ($result['success']) {
+							$this->add_admin_notice("Cloudflare Authentication Rule: <em>".self::AUTH_RULE_DESC.'</em> removed.','success');
+						} else {
+							$this->add_admin_notice('Cloudflare Authentication Rule: '.$result['errors'][0]['message'],'error');
+						}
+						return $value;
+					}
+				}
+			}
+			$this->add_admin_notice("Cloudflare Authentication Rule: <em>".self::AUTH_RULE_DESC.'</em> not found.','warning');
+		}
+	}
+
+
+	/**
+	 *
 	 * Handle cache rule
 	 *
 	 */
@@ -1072,7 +1201,7 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 
 
 	/**
-	 * Set rate limit rule option
+	 * Set cache rule
 	 *
 	 */
 	public function set_cache_rule($value, $fieldName, $metaData, $priorValue)

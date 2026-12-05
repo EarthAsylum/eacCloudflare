@@ -108,6 +108,12 @@ if ($this->is_option('cloudflare_zone') && $this->get_cloudflare_auth())
 		$isPaused = ($this->cloudflare_status['paused']) ? 'Resume' : 'Pause';
 	}
 
+	if (isset($_POST['_cloudflare_authrule'])) {
+		$isAuth = ($_POST['_cloudflare_authrule'] == 'Add Rule') ? 'Delete' : 'Add';
+	} else {
+		$isAuth = ($this->get_auth_rule()) ? 'Delete' : 'Add';
+	}
+
 	if (isset($_POST['_cloudflare_cacherule'])) {
 		$isCache = ($_POST['_cloudflare_cacherule'] == 'Add Rule') ? 'Delete' : 'Add';
 	} else {
@@ -155,6 +161,15 @@ if ($this->is_option('cloudflare_zone') && $this->get_cloudflare_auth())
 								"making your origin server IP address visible. ".
 								"Also, Cloudflare’s security and protection features become disabled.",
 				'validate'	=>	[$this,'pause_cloudflare_zone'],
+		),
+		'_cloudflare_authrule' => array(
+				'type'		=>	'button',
+				'label'		=>	"Request Authentication",
+				'default'	=>	$isAuth.' Rule',
+				'info'		=>	"Adds a request authentication header (x-proxy-token) using your site's unique authentication hash. ".
+								"This header is then used to verify that the request came through the Cloudflare proxy. Requires ssl/tls (https).",
+				'help'		=>	'[info]<br><small>Zone &rarr; Rules &rarr; Overview</small>',
+				'validate'	=>	[$this,'set_auth_rule'],
 		),
 		'cloudflare_security'=> array(
 				'type'		=>	'select',
