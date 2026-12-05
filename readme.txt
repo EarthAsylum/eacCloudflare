@@ -115,7 +115,7 @@ Pausing stops traffic from passing through the Cloudflare network, making your o
 
 __Request Authentication__
 
-Adds a request authentication header (x-proxy-token) using your site's unique authentication hash. This header is then used to verify that the request came through the Cloudflare proxy. Requires ssl/tls (https). (`Zone &rarr; Rules &rarr; Overview`)
+Adds a request authentication header (x-proxy-token) using your site's unique authentication hash. This header is then used to verify that the request came through the Cloudflare proxy. Requires ssl/tls (https). (`Zone → Rules → Overview`)
 
 __Security Level__
 
