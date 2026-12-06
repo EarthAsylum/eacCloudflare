@@ -22,7 +22,7 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 	/**
 	 * @var string extension version
 	 */
-	const VERSION			= '26.1130.1';
+	const VERSION			= '26.1206.1';
 
 	/**
 	 * @var string to set default tab name
@@ -1070,8 +1070,10 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 		if ( (!empty($token) && $token != wp_salt('auth'))
 		||   (empty($token) && $this->get_option('cloudflare_authentication')) )
 		{
-			$this->do_action('register_threat','cloudflare proxy authentication failure',0,403);
-			wp_die( $this->plugin->access_denied("invalid x-proxy-token",403) );
+			if ($this->get_auth_rule()) { // make sure we still have the rule in place
+				$this->do_action('register_threat','cloudflare proxy authentication failure',0,403);
+				wp_die( $this->plugin->access_denied("invalid x-proxy-token",403) );
+			}
 		}
 	}
 

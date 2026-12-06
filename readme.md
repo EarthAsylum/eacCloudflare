@@ -8,8 +8,8 @@
 
 Plugin URI:         https://eacdoojigger.earthasylum.com/eaccloudflare/  
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)  
-Stable tag:         2.0.4  
-Last Updated:       04-Dec-2026  
+Stable tag:         2.0.5  
+Last Updated:       06-Dec-2026  
 Requires at least:  5.9  
 Tested up to:       7.2  
 Requires PHP:       8.2  
@@ -125,6 +125,8 @@ Pausing stops traffic from passing through the Cloudflare network, making your o
 __Request Authentication__
 
 Adds a request authentication header (x-proxy-token) using your site's unique authentication hash. This header is then used to verify that the request came through the Cloudflare proxy. Requires ssl/tls (https). (`Zone → Rules → Overview`)
+
+>   With multiple WordPress instances in the same Cloudflare zone - there will likely be a mismatched token. If stuck, delete the Cloudflare rule and this setting should reset.
 
 __Security Level__
 
