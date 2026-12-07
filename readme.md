@@ -126,8 +126,6 @@ __Request Authentication__
 
 Adds a request authentication header (x-proxy-token) using your site's unique authentication hash. This header is then used to verify that the request came through the Cloudflare proxy. Requires ssl/tls (https). (`Zone → Rules → Overview`)
 
->   With multiple WordPress instances in the same Cloudflare zone - there will likely be a mismatched token. If stuck, delete the Cloudflare rule and this setting should reset.
-
 __Security Level__
 
 Cloudflare's security automatically protects your domain from malicious traffic.
@@ -317,6 +315,8 @@ __CONSTANTS__
 +	Corresponding changes made directly from the Cloudflare Dashboard may take up to 1 hour to propagate to your website.
 
 +	To prevent potential conflicts and confusion, use caution when using {eac}Cloudflare on multiple sub-domains within the same Cloudflare zone.
+
++	When using `Request Authentication` on multiple WordPress instances in the same Cloudflare zone, there will likely be a mismatched token on all but one site. If stuck, delete the Cloudflare rule (`Zone → Rules → Overview`) and this setting should reset.
 
 +	When using `Risk Assessment Blacklist`, since the IP block list is set at the account level, only one site/domain should set `Blacklist Expiration`, this site will run a purge of the list every hour. Other sites should be set to *Undefined*.
 
