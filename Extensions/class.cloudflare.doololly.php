@@ -22,7 +22,7 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 	/**
 	 * @var string extension version
 	 */
-	const VERSION			= '26.1206.1';
+	const VERSION			= '26.1210.1';
 
 	/**
 	 * @var string to set default tab name
@@ -972,6 +972,8 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 	 */
 	public function purge_cloudflare_tags($type,$ids,$object=null)
 	{
+		static $recent = [];
+
 		if ($type == 'revision') return;
 
 		if (!$this->is_option('cloudflare_edge_cache','wp_edge_cache'))
@@ -982,9 +984,13 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 		if (!is_array($ids)) $ids = array($ids);
 		$cacheTags = [];
 		foreach ($ids as $id) {
-			$cacheTags[] = $this->cf_tag_prefix.$type.'-'.$id;
-			if ($type == 'post') {
-				$cacheTags = $cacheTags + $this->get_cache_tag_terms($id);
+			$tag = $this->cf_tag_prefix.$type.'-'.$id;;
+			if (!in_array($tag,$recent)) {
+				$cacheTags[] = $tag;
+				if ($type == 'post') {
+					$cacheTags = $cacheTags + $this->get_cache_tag_terms($id);
+				}
+				$recent[] = $tag;
 			}
 		}
 		$cacheTags = array_unique($cacheTags);
@@ -1840,7 +1846,7 @@ class cloudflare_extension extends \EarthAsylumConsulting\abstract_extension
 	 */
 	private function isRateLimit( $result = null ): bool
 	{
-		$transientId = 'cf_ratelimit_'.$this->cloudflare_account['id'];
+		$transientId = 'cf_ratelimit_'.$this->get_cloudflare_account();
 
 		if ($result)
 		{

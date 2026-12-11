@@ -14,9 +14,9 @@ namespace EarthAsylumConsulting;
  * @wordpress-plugin
  * Plugin Name:			{eac}Cloudflare
  * Description:			Manage Cloudflare security and speed settings, smart caching, short-term rate limiting, and risk-based blacklisting from a single control point.
- * Version:				2.0.5
+ * Version:				2.0.6
  * Requires at least:	5.9
- * Requires PHP:		8.1
+ * Requires PHP:		8.2
  * Plugin URI:          https://eacdoojigger.earthasylum.com/eaccloudflare/
  * Update URI: 			https://eacdoojigger.earthasylum.com/software-updates/eaccloudflare.json
  * Author:				EarthAsylum Consulting

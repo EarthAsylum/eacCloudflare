@@ -1,8 +1,8 @@
 === {eac}Cloudflare ===
 Plugin URI:         https://eacdoojigger.earthasylum.com/eaccloudflare/
 Author:             [EarthAsylum Consulting](https://www.earthasylum.com)
-Stable tag:         2.0.5
-Last Updated:       06-Dec-2026
+Stable tag:         2.0.6
+Last Updated:       11-Dec-2026
 Requires at least:  5.9
 Tested up to:       7.2
 Requires PHP:       8.2
@@ -281,8 +281,8 @@ __CONSTANTS__
 
 	/**
 	 * Change the default cache-cleaning method.
-	 * The default is invalidation (soft-purge) vs purging (hard-purge)
-	 * @param string method ('hard' | 'soft')
+	 * The default is invalidation (soft) vs purging (hard)
+	 * @param string method ('hard|purge' | 'soft|invalidate')
 	 */
 	define( 'CLOUDFLARE_CACHE_PURGE', 'hard' );
 
@@ -364,6 +364,11 @@ You should receive a copy of the GNU General Public License along with this prog
 
 
 == Changelog ==
+
+= Version 2.0.6 – December 11, 2026 =
+
++	Prevent multiple purges of the same cache tag (when plugins repeatedly update the same post in the same transaction).
++	Fix null account on ratelimit error.
 
 = Version 2.0.5 – December 6, 2026 =
 
